@@ -102,10 +102,10 @@
             margin-bottom: 32px;
         }
 
-        /* Video Player Modal / Box */
+        /* Video Player Box */
         .player-box {
             width: 100%;
-            background: rgba(20, 16, 12, 0.86);
+            background: rgba(20, 16, 12, 0.88);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(243, 223, 185, 0.35);
@@ -124,6 +124,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             margin-bottom: 12px;
             padding: 0 4px;
         }
@@ -133,16 +134,20 @@
             font-weight: 600;
             color: #f3dfb9;
             text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .close-player {
             background: rgba(243, 223, 185, 0.15);
             border: 1px solid rgba(243, 223, 185, 0.4);
             color: #f3dfb9;
-            padding: 4px 12px;
+            padding: 5px 12px;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             cursor: pointer;
+            flex-shrink: 0;
             transition: all 0.2s ease;
         }
 
@@ -159,13 +164,46 @@
             background: #000;
         }
 
-        .video-responsive iframe {
+        .video-responsive iframe,
+        .video-responsive #ytPlayer {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             border: 0;
+        }
+
+        /* Kontrole Prethodna / Sljedeća */
+        .player-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(243, 223, 185, 0.14);
+            border: 1px solid rgba(243, 223, 185, 0.45);
+            color: #f3dfb9;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: #f3dfb9;
+            color: #1c1612;
         }
 
         /* Playlist Card */
@@ -297,6 +335,10 @@
             .track-name {
                 font-size: 0.92rem;
             }
+            .nav-btn {
+                font-size: 0.8rem;
+                padding: 9px 10px;
+            }
         }
     </style>
 </head>
@@ -319,10 +361,14 @@
         <div id="playerBox" class="player-box">
             <div class="player-header">
                 <span id="nowPlayingTitle" class="now-playing-title">Odaberi pjesmu</span>
-                <button class="close-player" onclick="closePlayer()">Zatvori video &times;</button>
+                <button class="close-player" onclick="closePlayer()">Zatvori &times;</button>
             </div>
             <div class="video-responsive">
-                <iframe id="ytFrame" src="" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <div id="ytPlayer"></div>
+            </div>
+            <div class="player-controls">
+                <button class="nav-btn" onclick="prevTrack()">&#9664;&#9664; Prethodna</button>
+                <button class="nav-btn" onclick="nextTrack()">Sljedeća &#9654;&#9654;</button>
             </div>
         </div>
 
@@ -335,6 +381,7 @@
         </footer>
     </div>
 
+    <script src="https://www.youtube.com/iframe_api"></script>
     <script>
         const tracks = [
             { num: "01", title: "Zaljubiška", id: "ljfUmtUs5GQ", url: "https://youtu.be/ljfUmtUs5GQ?si=mPpFxIsTi-9RLtTs" },
@@ -356,8 +403,12 @@
 
         const trackListEl = document.getElementById('trackList');
         const playerBox = document.getElementById('playerBox');
-        const ytFrame = document.getElementById('ytFrame');
         const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+
+        let player = null;
+        let apiReady = false;
+        let currentIndex = 0;
+        let pendingTrackIndex = null;
 
         tracks.forEach((track, index) => {
             const li = document.createElement('li');
@@ -379,20 +430,74 @@
             trackListEl.appendChild(li);
         });
 
-        function playTrack(index) {
+        function onYouTubeIframeAPIReady() {
+            apiReady = true;
+            if (pendingTrackIndex !== null) {
+                const idx = pendingTrackIndex;
+                pendingTrackIndex = null;
+                playTrack(idx);
+            }
+        }
+
+        function onPlayerStateChange(event) {
+            // YT.PlayerState.ENDED === 0 -> automatski prebaci na sljedeću pjesmu
+            if (event.data === 0) {
+                nextTrack();
+            }
+        }
+
+        function updateUI(index) {
             const track = tracks[index];
             document.querySelectorAll('.track-item').forEach(el => el.classList.remove('playing'));
             const activeItem = document.querySelector(`.track-item[data-index="${index}"]`);
             if (activeItem) activeItem.classList.add('playing');
-
             nowPlayingTitle.textContent = `${track.num} — ${track.title}`;
-            ytFrame.src = `https://www.youtube.com/embed/${track.id}?autoplay=1&rel=0`;
             playerBox.classList.add('active');
+        }
+
+        function playTrack(index) {
+            currentIndex = index;
+            const track = tracks[index];
+            updateUI(index);
+
+            if (!apiReady) {
+                pendingTrackIndex = index;
+                return;
+            }
+
+            if (!player) {
+                player = new YT.Player('ytPlayer', {
+                    videoId: track.id,
+                    playerVars: {
+                        autoplay: 1,
+                        rel: 0,
+                        playsinline: 1
+                    },
+                    events: {
+                        onStateChange: onPlayerStateChange
+                    }
+                });
+            } else if (typeof player.loadVideoById === 'function') {
+                player.loadVideoById(track.id);
+            }
+
             playerBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
+        function prevTrack() {
+            const prevIdx = (currentIndex - 1 + tracks.length) % tracks.length;
+            playTrack(prevIdx);
+        }
+
+        function nextTrack() {
+            const nextIdx = (currentIndex + 1) % tracks.length;
+            playTrack(nextIdx);
+        }
+
         function closePlayer() {
-            ytFrame.src = '';
+            if (player && typeof player.stopVideo === 'function') {
+                player.stopVideo();
+            }
             playerBox.classList.remove('active');
             document.querySelectorAll('.track-item').forEach(el => el.classList.remove('playing'));
         }
