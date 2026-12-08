@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POVRATAK SREĆI — Zvonimir Cunjak | PADRE FOCACCIA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            color: #fdf8ee;
+            min-height: 100vh;
+            background-color: #1c1612;
+            background-image: linear-gradient(
+                to bottom,
+                rgba(18, 14, 10, 0.58) 0%,
+                rgba(18, 14, 10, 0.35) 38%,
+                rgba(18, 14, 10, 0.78) 100%
+            ), url('pozadina.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 18px 60px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .album-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.4rem, 6vw, 3.6rem);
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #f3dfb9;
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+
+        .album-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+            font-weight: 500;
+            color: #f7ebd4;
+            line-height: 1.4;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+            margin-bottom: 28px;
+        }
+
+        .avatar-wrapper {
+            width: 156px;
+            height: 156px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, #f3dfb9, #c89d54);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+            margin-bottom: 16px;
+        }
+
+        .avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .author-name {
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+            margin-bottom: 6px;
+        }
+
+        .artist-tag {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #e8c78a;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+            margin-bottom: 32px;
+        }
+
+        /* Video Player Modal / Box */
+        .player-box {
+            width: 100%;
+            background: rgba(20, 16, 12, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(243, 223, 185, 0.35);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+            display: none;
+        }
+
+        .player-box.active {
+            display: block;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        .now-playing-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f3dfb9;
+            text-align: left;
+        }
+
+        .close-player {
+            background: rgba(243, 223, 185, 0.15);
+            border: 1px solid rgba(243, 223, 185, 0.4);
+            color: #f3dfb9;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .close-player:hover {
+            background: rgba(243, 223, 185, 0.3);
+        }
+
+        .video-responsive {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #000;
+        }
+
+        .video-responsive iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* Playlist Card */
+        .playlist-card {
+            width: 100%;
+            background: rgba(22, 17, 13, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(243, 223, 185, 0.28);
+            border-radius: 22px;
+            padding: 14px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+        }
+
+        .track-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .track-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            text-align: left;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .track-item:hover {
+            background: rgba(243, 223, 185, 0.14);
+            border-color: rgba(243, 223, 185, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .track-item.playing {
+            background: rgba(243, 223, 185, 0.22);
+            border-color: #f3dfb9;
+        }
+
+        .track-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .track-number {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #d8b578;
+            min-width: 24px;
+        }
+
+        .track-name {
+            font-size: 0.98rem;
+            font-weight: 500;
+            color: #fdf8ee;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .play-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(243, 223, 185, 0.55);
+            background: rgba(243, 223, 185, 0.1);
+            color: #f3dfb9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+
+        .track-item:hover .play-btn,
+        .track-item.playing .play-btn {
+            background: #f3dfb9;
+            color: #1c1612;
+        }
+
+        .yt-external {
+            font-size: 0.75rem;
+            color: #d8b578;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(216, 181, 120, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .yt-external:hover {
+            background: rgba(216, 181, 120, 0.2);
+            color: #fff;
+        }
+
+        .footer {
+            margin-top: 32px;
+            font-size: 0.78rem;
+            color: rgba(247, 235, 212, 0.75);
+            letter-spacing: 0.5px;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+        }
+
+        @media (max-width: 480px) {
+            .avatar-wrapper {
+                width: 132px;
+                height: 132px;
+            }
+            .track-item {
+                padding: 11px 12px;
+            }
+            .track-name {
+                font-size: 0.92rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="album-title">POVRATAK SREĆI</h1>
+        <p class="album-subtitle">
+            jer je kolač uvijek veći<br>
+            kad se cijeli s nekim dijeli
+        </p>
+
+        <div class="avatar-wrapper">
+            <img src="avatar_2.jpeg" alt="Zvonimir Cunjak">
+        </div>
+
+        <div class="author-name">Zvonimir Cunjak</div>
+        <div class="artist-tag">PADRE FOCACCIA &bull; SUNO</div>
+
+        <div id="playerBox" class="player-box">
+            <div class="player-header">
+                <span id="nowPlayingTitle" class="now-playing-title">Odaberi pjesmu</span>
+                <button class="close-player" onclick="closePlayer()">Zatvori video &times;</button>
+            </div>
+            <div class="video-responsive">
+                <iframe id="ytFrame" src="" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div class="playlist-card">
+            <ul id="trackList" class="track-list"></ul>
+        </div>
+
+        <footer class="footer">
+            &copy; 2026 Zvonimir Cunjak &mdash; PADRE FOCACCIA
+        </footer>
+    </div>
+
+    <script>
+        const tracks = [
+            { num: "01", title: "Zaljubiška", id: "ljfUmtUs5GQ", url: "https://youtu.be/ljfUmtUs5GQ?si=mPpFxIsTi-9RLtTs" },
+            { num: "02", title: "Svi bi htjeli", id: "2Pf_CQ88Nyk", url: "https://youtu.be/2Pf_CQ88Nyk?si=AbWWeDqp6B2Ol4xI" },
+            { num: "03", title: "Susret nasret neba", id: "LfXz20yAjF0", url: "https://youtu.be/LfXz20yAjF0?si=ZSMcRzSwFWwe9Mpf" },
+            { num: "04", title: "Samo moja", id: "sZcuOMRXUCc", url: "https://youtu.be/sZcuOMRXUCc?si=rr_czAFRyXFBfwTH" },
+            { num: "05", title: "Ova ljubav", id: "slXSBkM9xfU", url: "https://youtu.be/slXSBkM9xfU?si=FDSbsL9COo8Uw57_" },
+            { num: "06", title: "Pazi VLAK!", id: "MuFS37vVR8s", url: "https://youtu.be/MuFS37vVR8s?si=vL0qm7y7Z7bZDrV8" },
+            { num: "07", title: "Unrepeatable", id: "N6z_n65xBto", url: "https://youtu.be/N6z_n65xBto?si=yP7N9bMXeYCSaU9a" },
+            { num: "08", title: "Neponovljivo", id: "TUp79ihu1Gw", url: "https://youtu.be/TUp79ihu1Gw?si=esn_1_fnshcn9SMH" },
+            { num: "09", title: "Svaki dobar dan", id: "1G5kLdCeiwk", url: "https://youtu.be/1G5kLdCeiwk?si=6NeO9olN4xTVcyG2" },
+            { num: "10", title: "Uvijek čudne snove sanjam", id: "P-PWz51CUn8", url: "https://youtu.be/P-PWz51CUn8?si=X62h3NfeWZMKQk0G" },
+            { num: "11", title: "Awe Umoya", id: "Xy1MGaruiz8", url: "https://youtu.be/Xy1MGaruiz8?si=3vGeiJz_A5b40GN-" },
+            { num: "12", title: "Kotišina", id: "BTCQqvj9a7E", url: "https://youtu.be/BTCQqvj9a7E?si=Z66vVf1WWQ7RR6-I" },
+            { num: "13", title: "Moj lik", id: "YrTCk5GdKZM", url: "https://youtu.be/YrTCk5GdKZM?si=k6CU_u-u_-N-FSh1" },
+            { num: "14", title: "In The Silent", id: "aNZJra-lPec", url: "https://youtu.be/aNZJra-lPec?si=wDAqiKGC0oG7uqIo" },
+            { num: "15", title: "Baci pogled (techno)", id: "QoMu3XJH-d4", url: "https://youtu.be/QoMu3XJH-d4?si=5aZ2kRYotTbJkJ7I" }
+        ];
+
+        const trackListEl = document.getElementById('trackList');
+        const playerBox = document.getElementById('playerBox');
+        const ytFrame = document.getElementById('ytFrame');
+        const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+
+        tracks.forEach((track, index) => {
+            const li = document.createElement('li');
+            li.className = 'track-item';
+            li.dataset.index = index;
+
+            li.innerHTML = `
+                <div class="track-info">
+                    <span class="track-number">${track.num}</span>
+                    <span class="track-name">${track.title}</span>
+                </div>
+                <div class="track-actions">
+                    <a href="${track.url}" target="_blank" rel="noopener noreferrer" class="yt-external" onclick="event.stopPropagation()">YouTube</a>
+                    <div class="play-btn">&#9654;</div>
+                </div>
+            `;
+
+            li.addEventListener('click', () => playTrack(index));
+            trackListEl.appendChild(li);
+        });
+
+        function playTrack(index) {
+            const track = tracks[index];
+            document.querySelectorAll('.track-item').forEach(el => el.classList.remove('playing'));
+            const activeItem = document.querySelector(`.track-item[data-index="${index}"]`);
+            if (activeItem) activeItem.classList.add('playing');
+
+            nowPlayingTitle.textContent = `${track.num} — ${track.title}`;
+            ytFrame.src = `https://www.youtube.com/embed/${track.id}?autoplay=1&rel=0`;
+            playerBox.classList.add('active');
+            playerBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closePlayer() {
+            ytFrame.src = '';
+            playerBox.classList.remove('active');
+            document.querySelectorAll('.track-item').forEach(el => el.classList.remove('playing'));
+        }
+    </script>
+</body>
+</html>
